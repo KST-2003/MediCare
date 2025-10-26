@@ -1,0 +1,249 @@
+body {
+    background-color: #f4f7fa;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    color: #333;
+    /* Ensure footer doesn't get hidden if content is short */
+    position: relative;
+    min-height: 100vh;
+    /* Add padding to the bottom to prevent footer from overlapping content */
+    padding-bottom: 80px;
+}
+
+/* * NAVBAR STYLES
+ * We let the _Layout.cshtml classes (bg-white, box-shadow) handle the 
+ * base navbar appearance for a clean, white header.
+ * We just add-on and tweak colors.
+*/
+.navbar {
+    /* A softer shadow than the default bootstrap 'box-shadow' */
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) !important;
+}
+
+.navbar-brand {
+    color: #005A9C !important; /* Use our new primary color for the brand */
+    font-weight: 600;
+}
+
+.nav-link.text-dark {
+    color: #444 !important; /* A slightly softer black for links */
+    font-weight: 500;
+    transition: color 0.2s;
+}
+
+    .nav-link.text-dark:hover {
+        color: #005A9C !important; /* Use new primary color on hover */
+    }
+
+.container {
+    max-width: 1200px;
+    margin-top: 20px;
+}
+
+/* * CARD & BUTTON STYLES
+ * Updated to use the new, more professional primary color.
+*/
+.card {
+    border: none;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.07); /* Softer shadow */
+    margin-bottom: 20px;
+}
+
+.card-header {
+    background-color: #005A9C; /* New primary color */
+    color: #fff;
+    border-radius: 8px 8px 0 0;
+    font-weight: bold;
+    padding: 1rem 1.25rem;
+}
+
+.btn-primary {
+    background-color: #005A9C; /* New primary color */
+    border-color: #005A9C;
+    border-radius: 5px;
+    padding: 10px 20px;
+    font-weight: 500;
+    transition: background-color 0.2s, border-color 0.2s;
+}
+
+    .btn-primary:hover {
+        background-color: #004a83; /* Darker shade for hover */
+        border-color: #004a83;
+    }
+
+.btn-secondary {
+    background-color: #6c757d;
+    border-color: #6c757d;
+    border-radius: 5px;
+    padding: 10px 20px;
+    font-weight: 500;
+    transition: background-color 0.2s, border-color 0.2s;
+}
+
+    .btn-secondary:hover {
+        background-color: #5a6268;
+        border-color: #545b62;
+    }
+
+/* * FORM & TABLE STYLES
+ * Minor tweaks for a cleaner look.
+*/
+.form-control {
+    border-radius: 5px;
+    border: 1px solid #ced4da;
+    padding: 10px;
+}
+
+    .form-control:focus {
+        border-color: #005A9C;
+        box-shadow: 0 0 0 0.2rem rgba(0, 90, 156, 0.25);
+    }
+
+.form-group label {
+    font-weight: 600;
+    color: #333;
+}
+
+.table {
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    /* Prevent table from overflowing its container */
+    overflow: hidden;
+}
+
+    .table th {
+        background-color: #f8f9fa;
+        color: #333;
+        font-weight: 600;
+        border-top: none;
+    }
+
+    .table td {
+        vertical-align: middle;
+    }
+
+/* * ALERT STYLES
+ * Updated to a softer, more clinical green.
+*/
+.alert-success {
+    background-color: #d1f7e8; /* Lighter, calmer green */
+    color: #0f5132; /* Darker green text */
+    border-radius: 5px;
+    border: 1px solid #bcf0da; /* Light green border */
+}
+
+/* Sidebar Styles */
+.sidebar {
+    height: 100vh; /* Full height */
+    width: 280px; /* Sidebar width */
+    position: fixed; /* Stay in place */
+    z-index: 1045; /* Just below modals, adjust if needed */
+    top: 0;
+    left: 0;
+    background-color: #343a40; /* Dark background */
+    overflow-x: hidden; /* Disable horizontal scroll */
+    padding-top: 60px; /* Place content below the top nav */
+    transition: transform 0.3s ease-in-out; /* Smooth transition */
+    transform: translateX(-100%); /* Start hidden */
+}
+
+    .sidebar.show {
+        transform: translateX(0); /* Show sidebar */
+    }
+
+    /* Sidebar Links */
+    .sidebar a {
+        padding: 10px 15px;
+        text-decoration: none;
+        font-size: 1.1rem;
+        color: #adb5bd; /* Light grey text */
+        display: block;
+        transition: all 0.2s ease-in-out; /* Transition for hover */
+        border-left: 3px solid transparent; /* Indicator for active/hover */
+    }
+
+        /* Hover Effect */
+        .sidebar a:hover {
+            background-color: #495057; /* Slightly lighter dark */
+            color: #f8f9fa; /* White text */
+            border-left: 3px solid #0d6efd; /* Blue indicator on hover */
+        }
+
+        /* Optional: Style for an "active" link */
+        .sidebar a.active {
+            background-color: #0d6efd;
+            color: white;
+            border-left: 3px solid #0d6efd;
+        }
+
+    /* Close Button within Sidebar */
+    .sidebar .btn-close {
+        position: absolute;
+        top: 10px;
+        right: 15px;
+        filter: invert(1) grayscale(100%) brightness(200%); /* Make Bootstrap close button white */
+    }
+
+/* Main Content Area Adjustment */
+@media (min-width: 992px) { /* Adjust breakpoint as needed */
+    /* This rule pushes the main content to the right */
+    body.sidebar-visible main {
+        padding-left: 280px; /* Same as sidebar width */
+        transition: padding-left 0.3s ease-in-out;
+    }
+
+    /* The rule for .navbar-fixed-top has been REMOVED */
+}
+
+/* Ensure navbar stays on top */
+.navbar {
+    z-index: 1050;
+}
+
+/* Sidebar Toggle Button (if placed in navbar) */
+#sidebarToggle {
+    margin-right: 15px; /* Add some space */
+}
+
+/* * FOOTER STYLES
+ * The 'footer' block from your original CSS has been REMOVED.
+ * The styles below will apply to the layout's <footer class="... footer ...">
+ * to make it stick to the bottom of the page.
+*/
+.footer {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 60px; /* Set a fixed height for the footer */
+    line-height: 60px; /* Vertically center the text */
+    background-color: #ffffff; /* Match the navbar's white */
+}
+
+
+/* Star Rating Styles */
+.star-rating {
+    direction: rtl; /* Right-to-left to make stars fill left-to-right */
+    display: inline-block;
+    padding: 0;
+    margin: 0;
+}
+
+    .star-rating input[type=radio] {
+        display: none; /* Hide the actual radio button */
+    }
+
+    .star-rating label {
+        color: #ccc; /* Default empty star color */
+        cursor: pointer;
+        font-size: 2rem; /* Adjust size as needed */
+        padding: 0 0.1em;
+        transition: color 0.2s;
+    }
+
+        /* Make stars yellow when hovered over OR when selected */
+        .star-rating label:hover,
+        .star-rating label:hover ~ label, /* Color preceding stars on hover */
+        .star-rating input[type=radio]:checked ~ label { /* Color preceding stars when checked */
+            color: #ffc107; /* Bootstrap warning yellow */
+        }

@@ -1,0 +1,28 @@
+﻿@model IEnumerable<HealthCare.Models.DoctorSpecialty>
+@{
+    ViewData["Title"] = "My Specialties";
+}
+<h1>My Specialties</h1>
+<hr />
+<div class="card">
+    <div class="card-header">Specialties</div>
+    <div class="card-body">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Specialty</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.Specialty?.Name</td>
+                        <td>@item.Specialty?.Description</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

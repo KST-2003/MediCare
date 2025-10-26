@@ -1,0 +1,75 @@
+﻿@model IEnumerable<HealthCare.Models.Consultation>
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<ApplicationUser> UserManager
+
+@{
+    ViewData["Title"] = "My Consultation Notes";
+    var isDoctor = User.IsInRole("Doctor");
+    var isPatient = User.IsInRole("Patient"); // Added check for patient
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<div class="table-responsive">
+    @* Added responsive wrapper *@
+    <table class="table table-striped table-hover align-middle">
+        @* Added align-middle *@
+        <thead class="table-light">
+            @* Added table-light *@
+            <tr>
+                <th>Appt. Date</th>
+                <th>
+                    @if (isDoctor)
+                    {
+                        <span>Patient</span>
+                    }
+                    else
+                    {
+
+                        <span>Doctor</span>
+                    }
+                </th>
+                <th style="min-width: 200px;">Notes</th> @* Added min-width *@
+                <th style="min-width: 150px;">Prescription</th> @* Added min-width *@
+                @if (isDoctor)
+                {
+                    <th class="text-end" style="min-width: 150px;">Actions</th> @* Added min-width *@
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Appointment.AppointmentDate.ToString("yyyy-MM-dd")</td>
+                    <td>
+                        @if (isDoctor)
+                        {
+                            @Html.DisplayFor(modelItem => item.Appointment.Patient.FirstName) @Html.DisplayFor(modelItem => item.Appointment.Patient.LastName)
+                        }
+                        else
+                        {
+                            @Html.DisplayFor(modelItem => item.Appointment.Doctor.FirstName) @Html.DisplayFor(modelItem => item.Appointment.Doctor.LastName)
+                        }
+                    </td>
+                    <td>@Html.DisplayFor(modelItem => item.Notes)</td>
+                    <td>@Html.DisplayFor(modelItem => item.Prescription)</td>
+                    @if (isDoctor)
+                    {
+                        <td class="text-end">
+                            <a asp-controller="DoctorPatients" asp-action="PatientDetails" asp-route-id="@item.Appointment.PatientID" class="btn btn-sm btn-outline-info me-1" title="View Patient Details & History">
+                                <i class="fas fa-address-card"></i> View Patient
+                            </a>
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-primary">Edit Note</a>
+                        </td>
+                    }
+                </tr>
+            }
+            @if (!Model.Any())
+            {
+                // Adjust colspan based on whether doctor-specific column is shown
+            <td colspan="@(isDoctor ? 5 : 4)" class="text-center text-muted">No consultation notes found.</td>
+        }
+        </tbody>
+    </table>
+</div>

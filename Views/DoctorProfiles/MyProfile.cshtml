@@ -1,0 +1,25 @@
+﻿@model HealthCare.Models.DoctorProfile
+@{
+    ViewData["Title"] = "My Profile";
+}
+<h1>My Profile</h1>
+<hr />
+<div class="card">
+    <div class="card-header">Doctor Profile</div>
+    <div class="card-body">
+        <dl class="row">
+            <dt class="col-sm-4">First Name</dt>
+            <dd class="col-sm-8">@Html.DisplayFor(model => model.FirstName)</dd>
+            <dt class="col-sm-4">Last Name</dt>
+            <dd class="col-sm-8">@Html.DisplayFor(model => model.LastName)</dd>
+            <dt class="col-sm-4">License Number</dt>
+            <dd class="col-sm-8">@Html.DisplayFor(model => model.LicenseNumber)</dd>
+            <dt class="col-sm-4">Bio</dt>
+            <dd class="col-sm-8">@Html.DisplayFor(model => model.Bio)</dd>
+            <dt class="col-sm-4">Consultation Fee</dt>
+            <dd class="col-sm-8">@Html.DisplayFor(model => model.ConsultationFee)</dd>
+        </dl>
+        <a asp-action="Edit" class="btn btn-primary">Edit Profile</a>
+        <a asp-action="Index" asp-controller="Home" class="btn btn-secondary">Back to Home</a>
+    </div>
+</div>

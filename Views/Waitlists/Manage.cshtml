@@ -1,0 +1,45 @@
+﻿@model IEnumerable<HealthCare.Models.Waitlist>
+
+@{
+    ViewData["Title"] = "Manage Waitlist";
+}
+
+<h1>Manage Waitlist</h1>
+<p>These patients have requested an appointment when no slots were available.</p>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Patient</th>
+            <th>Clinic</th>
+            <th>Desired Date</th>
+            <th>Preferred Time</th>
+            <th>Requested On</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model)
+{
+            <tr>
+                <td>@item.Patient.FirstName @item.Patient.LastName</td>
+                <td>@item.Clinic.Name</td>
+                <td>@item.DesiredDate.ToString("yyyy-MM-dd")</td>
+                <td>@(item.PreferredStartTime?.ToString(@"hh\:mm") ?? "Any")</td>
+                <td>@item.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                <td class="text-end">
+                    <a asp-action="Assign" asp-route-id="@item.WaitlistID" class="btn btn-sm btn-success">Assign Appt.</a>
+
+                    <form asp-action="Reject" asp-route-id="@item.WaitlistID" method="post" class="d-inline">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-sm btn-danger">Reject</button>
+                    </form>
+                </td>
+            </tr>
+}
+@if (!Model.Any())
+{
+            <tr>
+                <td colspan="6" class="text-center text-muted">No pending waitlist requests.</td>
+            </tr>
+}

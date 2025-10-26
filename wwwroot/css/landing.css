@@ -1,0 +1,150 @@
+﻿/* Define custom colors based on your site.css */
+:root {
+    --primary-blue: #005A9C; /* From your site.css */
+    --light-blue-bg: #f4f7fa; /* From your site.css */
+    --dark-text: #333;
+    --light-text: #5a6268;
+}
+
+/* Base styles for sections */
+.hero-section, .features-section, .how-it-works-section, .cta-section {
+    padding: 80px 0;
+}
+
+.section-title {
+    font-weight: 700;
+    color: var(--dark-text);
+    margin-bottom: 1rem;
+}
+
+.section-subtitle {
+    font-size: 1.15rem;
+    color: var(--light-text);
+    max-width: 600px;
+    margin: 0 auto 3rem auto;
+}
+
+/* 1. Hero Section */
+.hero-section {
+    background-color: #fff;
+    padding-top: 100px; /* Extra padding to push down from fixed navbar */
+}
+
+    .hero-section .display-4 {
+        font-weight: 700;
+        color: var(--primary-blue);
+    }
+
+    .hero-section .lead {
+        font-size: 1.25rem;
+        color: var(--light-text);
+        max-width: 700px;
+        margin: 1.5rem auto 0 auto;
+    }
+
+/* 2. Features Section */
+.features-section {
+    background-color: var(--light-blue-bg);
+}
+
+.feature-card {
+    background-color: #fff;
+    padding: 2.5rem;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    height: 100%;
+}
+
+    .feature-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .feature-card .icon-circle {
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        background-color: var(--primary-blue);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        margin: 0 auto 1.5rem auto;
+    }
+
+    .feature-card h3 {
+        font-weight: 600;
+        color: var(--dark-text);
+        margin-bottom: 0.5rem;
+    }
+
+/* 3. How It Works Section */
+.how-it-works-section {
+    background-color: #fff;
+}
+
+.step-card {
+    padding: 1.5rem;
+}
+
+    .step-card .step-number {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        border: 2px solid var(--primary-blue);
+        color: var(--primary-blue);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.75rem;
+        font-weight: 600;
+        margin: 0 auto 1.5rem auto;
+        transition: all 0.3s ease;
+    }
+
+    .step-card:hover .step-number {
+        background-color: var(--primary-blue);
+        color: #fff;
+    }
+
+    .step-card h4 {
+        font-weight: 600;
+        color: var(--dark-text);
+    }
+
+/* 4. Final CTA Section */
+.cta-section {
+    background-color: var(--primary-blue);
+    color: #fff;
+}
+
+    .cta-section .display-6 {
+        font-weight: 700;
+    }
+
+    .cta-section .lead {
+        font-size: 1.2rem;
+        opacity: 0.9;
+        margin-top: 1rem;
+    }
+
+/* 5. Animation Classes */
+.animate-in {
+    opacity: 0;
+    transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+}
+
+.fade-in {
+    transform: translateY(20px);
+}
+
+.fade-up {
+    transform: translateY(40px);
+}
+
+.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}

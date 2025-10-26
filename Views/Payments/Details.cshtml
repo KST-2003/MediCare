@@ -1,0 +1,76 @@
+﻿@model HealthCare.Models.Payment
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<ApplicationUser> UserManager
+
+@{
+    ViewData["Title"] = "Payment Invoice";
+    // Check roles
+    var isAdmin = User.IsInRole("Admin");
+    var isDoctor = User.IsInRole("Doctor");
+    // Assume Patient if not Admin or Doctor (adjust if needed)
+    var isPatient = !isAdmin && !isDoctor;
+}
+
+<h1>Payment Invoice</h1>
+
+@if (Model.Status == PaymentStatus.Completed)
+{
+    <div class="alert alert-success" role="alert">
+        Payment <strong>@Model.Status</strong>. Thank you for your payment.
+    </div>
+}
+else if (Model.Status == PaymentStatus.Pending)
+{
+    <div class="alert alert-warning" role="alert">
+        Payment <strong>@Model.Status</strong>. Awaiting confirmation.
+    </div>
+}
+else // Failed
+{
+    <div class="alert alert-danger" role="alert">
+        Payment <strong>@Model.Status</strong>. Please retry payment.
+    </div>
+}
+
+
+<div class="row">
+    <div class="col-md-12">
+        <h4>Invoice #: @Model.Id</h4>
+        <dl class="row">
+            <dt class="col-sm-3">Transaction ID</dt>
+            <dd class="col-sm-9">@Model.TransactionId</dd>
+
+            <dt class="col-sm-3">Payment Date</dt>
+            <dd class="col-sm-9">@Model.UpdatedAt.ToString("yyyy-MM-dd HH:mm")</dd>
+
+            <dt class="col-sm-3">Patient</dt>
+            <dd class="col-sm-9">@Model.Appointment.Patient.FirstName @Model.Appointment.Patient.LastName</dd>
+
+            <dt class="col-sm-3">Doctor</dt>
+            <dd class="col-sm-9">Dr. @Model.Appointment.Doctor.FirstName @Model.Appointment.Doctor.LastName</dd>
+
+            <dt class="col-sm-3">Clinic</dt>
+            <dd class="col-sm-9">@Model.Appointment.Clinic.Name</dd>
+
+            <dt class="col-sm-3">Appointment</dt>
+            <dd class="col-sm-9">@Model.Appointment.AppointmentDate.ToString("yyyy-MM-dd") at @Model.Appointment.StartTime.ToString(@"hh\:mm")</dd>
+
+            <dt class="col-sm-3">Payment Method</dt>
+            <dd class="col-sm-9">@Model.PaymentMethod</dd>
+
+            <dt class="col-sm-3">Amount Paid</dt>
+            <dd class="col-sm-9"><strong>@Model.Amount.ToString("C")</strong></dd>
+        </dl>
+    </div>
+</div>
+
+<div>
+    @if (isPatient)
+    {
+        <a asp-controller="Appointments" asp-action="Index" class="btn btn-primary">Back to Appointments</a>
+    }
+    else // Admins and Doctors go back to the Manage Payments list
+    {
+        <a asp-controller="Payments" asp-action="Manage" class="btn btn-primary">Back to List</a>
+    }
+</div>

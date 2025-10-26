@@ -1,0 +1,52 @@
+﻿@model IEnumerable<HealthCare.Models.Waitlist>
+
+@{
+    ViewData["Title"] = "My Waitlist Requests";
+}
+
+<h1>My Waitlist Requests</h1>
+
+<p>
+    @* <a asp-action="Create">Create New Waitlist Request</a> *@
+</p>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Doctor</th>
+            <th>Clinic</th>
+            <th>Desired Date</th>
+            <th>Preferred Time</th>
+            <th>Status</th>
+            <th>Requested On</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>Dr. @item.Doctor.FirstName @item.Doctor.LastName</td>
+                <td>@item.Clinic.Name</td>
+                <td>@item.DesiredDate.ToString("yyyy-MM-dd")</td>
+                <td>@(item.PreferredStartTime?.ToString(@"hh\:mm") ?? "Any")</td>
+                <td>
+                    <span class="badge
+                            @(item.Status == WaitlistStatus.Assigned ? "bg-success" : "")
+                            @(item.Status == WaitlistStatus.Pending ? "bg-warning text-dark" : "")
+                            @(item.Status == WaitlistStatus.Cancelled ? "bg-danger" : "")">
+                        @Html.DisplayFor(modelItem => item.Status)
+                    </span>
+                </td>
+                <td>@item.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                <td class="text-end">
+                    @if (item.Status == WaitlistStatus.Pending)
+                    {
+                        @* <a asp-action="Edit" asp-route-id="@item.WaitlistID">Edit</a> |
+                    <a asp-action="Delete" asp-route-id="@item.WaitlistID">Delete</a> *@
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

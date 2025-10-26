@@ -1,0 +1,124 @@
+﻿@{
+    ViewData["Title"] = "Admin Dashboard";
+    var doctorCount = ViewData["DoctorCount"] as int? ?? 0;
+    var patientCount = ViewData["PatientCount"] as int? ?? 0;
+    // This value is now correctly set by the AdminController
+    var totalRevenue = ViewData["TotalRevenue"] as decimal? ?? 0;
+}
+
+<h1>Admin Dashboard</h1>
+<hr />
+
+<div class="row">
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <a asp-action="DoctorsList" class="text-decoration-none">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                Registered Doctors
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@doctorCount</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-user-md fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <a asp-action="PatientsList" class="text-decoration-none">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                Registered Patients
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@patientCount</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-user fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <a asp-controller="Payments" asp-action="Manage" class="text-decoration-none">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                Total Revenue (Completed)
+                            </div>
+                            <div class="row no-gutters align-items-center">
+                                <div class="col-auto">
+                                    <div class="h5 mb-0 mr-3 font-weight-bold text-gray-800">@totalRevenue.ToString("C")</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-dollar-sign fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+
+
+</div>
+
+<style>
+    .border-left-primary {
+        border-left: .25rem solid #4e73df !important;
+    }
+
+    .border-left-success {
+        border-left: .25rem solid #1cc88a !important;
+    }
+
+    .border-left-info {
+        border-left: .25rem solid #36b9cc !important;
+    }
+
+    .text-gray-300 {
+        color: #dddfeb !important;
+    }
+
+    .text-gray-800 {
+        color: #5a5c69 !important;
+    }
+
+    .text-xs {
+        font-size: .7rem;
+    }
+
+    .font-weight-bold {
+        font-weight: 700 !important;
+    }
+
+    .shadow {
+        box-shadow: 0 .15rem 1.75rem 0 rgba(58,59,69,.15) !important;
+    }
+    /* Ensure link doesn&#39;t change card text color */
+    a.text-decoration-none .card .card-body {
+        color: inherit;
+    }
+    /* Optional: Add hover effect to cards */
+    .card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 .30rem 1.75rem 0 rgba(58,59,69,.25) !important;
+        transition: transform .2s ease-in-out, box-shadow .2s ease-in-out;
+    }
+
+</style>

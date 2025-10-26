@@ -1,0 +1,48 @@
+﻿@model IEnumerable<HealthCare.Models.Payment>
+
+@{
+    ViewData["Title"] = "My Payments";
+}
+
+<h1>My Payments</h1>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Invoice #</th>
+            <th>Appointment Date</th>
+            <th>Doctor</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Payment Date</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Id</td>
+                <td>@item.Appointment.AppointmentDate.ToString("yyyy-MM-dd")</td>
+                <td>Dr. @item.Appointment.Doctor.FirstName @item.Appointment.Doctor.LastName</td>
+                <td>@item.Amount.ToString("C")</td>
+                <td>
+                    <span class="badge
+                            @(item.Status == PaymentStatus.Completed ? "bg-success" : "")
+                            @(item.Status == PaymentStatus.Pending ? "bg-warning text-dark" : "")
+                            @(item.Status == PaymentStatus.Failed ? "bg-danger" : "")">
+                        @Html.DisplayFor(modelItem => item.Status)
+                    </span>
+                </td>
+                <td>@item.UpdatedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                <td class="text-end">
+                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info">View Details</a>
+                    @if (item.Status == PaymentStatus.Failed)
+                    {
+                        <a asp-controller="Appointments" asp-action="Pay" asp-route-appointmentId="@item.AppointmentID" class="btn btn-sm btn-warning">Retry Payment</a>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

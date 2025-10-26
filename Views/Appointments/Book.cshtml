@@ -1,0 +1,180 @@
+﻿@model HealthCare.Models.Appointment
+@{
+    ViewData["Title"] = "Book Appointment";
+}
+
+<div class="row">
+    <div class="col-md-8">
+        <h1>Book Appointment</h1>
+        <hr />
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group mb-3">
+                    <label asp-for="DoctorID" class="control-label">Doctor</label>
+                    <select asp-for="DoctorID" class="form-control" asp-items="@(ViewData["DoctorID"] as SelectList)" id="doctor-select">
+                        <option value="">-- Select a Doctor --</option>
+                    </select>
+                    <span asp-validation-for="DoctorID" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group mb-3">
+                    <label asp-for="AppointmentDate" class="control-label">Date</label>
+                    <input asp-for="AppointmentDate" class="form-control" type="date" id="date-select" />
+                    <span asp-validation-for="AppointmentDate" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+
+        <hr />
+
+        <h4>Available Slots</h4>
+        <div id="slots-container" class="mb-3">
+            <p class="text-muted">Please select a doctor and date to see available slots.</p>
+        </div>
+
+        <div id="waitlist-link" class="alert alert-warning" style="display: none;">
+            No slots are available for this day.
+            <a asp-controller="Waitlists" asp-action="Create" id="waitlist-href">Click here to join the waitlist.</a>
+        </div>
+
+
+        <form asp-action="Book" id="booking-form" style="display: none;">
+
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <input type="hidden" asp-for="DoctorID" />
+            <input type="hidden" asp-for="AppointmentDate" />
+            <input type="hidden" asp-for="StartTime" />
+            <input type="hidden" asp-for="ClinicID" />
+
+            <h4>Confirm Your Booking</h4>
+            <p>You are booking for <strong id="confirm-slot"></strong> on <strong id="confirm-date"></strong> with <strong id="confirm-doctor"></strong>.</p>
+
+            <div class="form-group mb-3">
+                <label asp-for="ReasonForVisit" class="control-label"></label>
+                <textarea asp-for="ReasonForVisit" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="ReasonForVisit" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <input type="submit" value="Confirm Appointment" class="btn btn-primary" />
+                <a href="javascript:cancelBooking()" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+
+    </div>
+</div>
+
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        // Get references to all the elements
+        const doctorSelect = document.getElementById('doctor-select');
+        const dateSelect = document.getElementById('date-select');
+        const slotsContainer = document.getElementById('slots-container');
+        const bookingForm = document.getElementById('booking-form');
+        const waitlistLink = document.getElementById('waitlist-link');
+        const waitlistHref = document.getElementById('waitlist-href');
+
+        // Add event listeners to the dropdowns
+        doctorSelect.addEventListener('change', getSlots);
+        dateSelect.addEventListener('change', getSlots);
+
+        async function getSlots() {
+            // Hide the form and waitlist link
+            bookingForm.style.display = 'none';
+            waitlistLink.style.display = 'none';
+
+            const doctorId = doctorSelect.value;
+            const date = dateSelect.value;
+
+            // Only make the API call if both values are selected
+            if (!doctorId || !date) {
+                slotsContainer.innerHTML = '<p class="text-muted">Please select a doctor and date to see available slots.</p>';
+                return;
+            }
+
+            // Show loading message
+            slotsContainer.innerHTML = '<p class="text-info">Loading available slots...</p>';
+
+            try {
+                // --- Make the AJAX call ---
+                const response = await fetch(`/Appointments/GetAvailableSlots?doctorId=${doctorId}&date=${date}`);
+
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+
+                const data = await response.json();
+
+                // Clear the slots container
+                slotsContainer.innerHTML = '';
+
+                if (data.slots && data.slots.length > 0) {
+                    // We have slots! Create buttons for each one.
+                    data.slots.forEach(slot => {
+                        const slotButton = document.createElement('button');
+                        slotButton.type = 'button';
+                        slotButton.className = 'btn btn-outline-primary m-1';
+                        slotButton.textContent = formatTimeSpan(slot); // e.g., "09:00"
+                        slotButton.dataset.startTime = slot; // Store the raw time
+                        slotButton.dataset.clinicId = data.clinicId;
+
+                        slotButton.addEventListener('click', selectSlot);
+                        slotsContainer.appendChild(slotButton);
+                    });
+                } else {
+                    // No slots available. Show the waitlist link.
+                    waitlistHref.href = `/Waitlists/Create?doctorId=${doctorId}&date=${date}&clinicId=${data.clinicId || ''}`;
+                    waitlistLink.style.display = 'block';
+                    slotsContainer.innerHTML = '<p class="text-danger">No slots available on this day.</p>';
+                }
+
+            } catch (error) {
+                console.error('Error fetching slots:', error);
+                slotsContainer.innerHTML = '<p class="text-danger">Could not load slots. Please try again.</p>';
+            }
+        }
+
+        function selectSlot(event) {
+            // Get data from the clicked button
+            const selectedTime = event.target.dataset.startTime;
+            const selectedClinicId = event.target.dataset.clinicId;
+            const selectedDoctorText = doctorSelect.options[doctorSelect.selectedIndex].text;
+            const selectedDate = dateSelect.value;
+
+            // --- Populate the hidden form ---
+            document.getElementById('DoctorID').value = doctorSelect.value;
+            document.getElementById('AppointmentDate').value = selectedDate;
+            document.getElementById('StartTime').value = selectedTime;
+            document.getElementById('ClinicID').value = selectedClinicId;
+
+            // --- Populate the confirmation text ---
+            document.getElementById('confirm-doctor').textContent = selectedDoctorText;
+            document.getElementById('confirm-date').textContent = selectedDate;
+            document.getElementById('confirm-slot').textContent = formatTimeSpan(selectedTime);
+
+            // Hide the slots and show the form
+            slotsContainer.style.display = 'none';
+            bookingForm.style.display = 'block';
+            waitlistLink.style.display = 'none';
+        }
+
+        function cancelBooking() {
+            // Hide the form and show the slots again
+            bookingForm.style.display = 'none';
+            slotsContainer.style.display = 'block';
+        }
+
+        // Helper function to format "09:00:00" to "09:00"
+        function formatTimeSpan(time) {
+            return time.substring(0, 5);
+        }
+    </script>
+}

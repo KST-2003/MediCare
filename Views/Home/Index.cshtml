@@ -1,0 +1,99 @@
+﻿@{
+    ViewData["Title"] = "Welcome to MediCare";
+}
+
+@section Head {
+    <link rel="stylesheet" href="~/css/landing.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <script src="~/js/landing.js" asp-append-version="true"></script>
+}
+
+<section class="hero-section text-center">
+    <div class="container animate-in fade-in">
+        <h1 class="display-4">Quality Healthcare. Simplified.</h1>
+        <p class="lead">
+            MediCare connects you with trusted medical professionals. Book appointments,
+            manage your health records, and get the care you need, all in one place.
+        </p>
+        <div class="mt-4">
+            <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-primary btn-lg me-2">Get Started</a>
+            <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-outline-secondary btn-lg">Login</a>
+        </div>
+    </div>
+</section>
+
+<section class="features-section text-center">
+    <div class="container">
+        <h2 class="section-title">Your Health, Your Way</h2>
+        <p class="section-subtitle">Manage everything you need with our simple platform.</p>
+
+        <div class="row g-4 mt-4">
+            <div class="col-md-4 animate-in fade-up">
+                <div class="feature-card">
+                    <div class="icon-circle">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <h3>Easy Booking</h3>
+                    <p>Find doctors by specialty and book an appointment in just a few clicks.</p>
+                </div>
+            </div>
+            <div class="col-md-4 animate-in fade-up" style="animation-delay: 0.2s;">
+                <div class="feature-card">
+                    <div class="icon-circle">
+                        <i class="fas fa-notes-medical"></i>
+                    </div>
+                    <h3>Medical Records</h3>
+                    <p>Access your consultation notes and prescriptions from your patient profile.</p>
+                </div>
+            </div>
+            <div class="col-md-4 animate-in fade-up" style="animation-delay: 0.4s;">
+                <div class="feature-card">
+                    <div class="icon-circle">
+                        <i class="fas fa-user-doctor"></i>
+                    </div>
+                    <h3>Trusted Professionals</h3>
+                    <p>All our doctors are verified and rated by patients just like you.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="how-it-works-section text-center">
+    <div class="container">
+        <h2 class="section-title">Get Started in 3 Easy Steps</h2>
+        <div class="row g-4 mt-5">
+            <div class="col-md-4 animate-in fade-up">
+                <div class="step-card">
+                    <div class="step-number">1</div>
+                    <h4>Create Your Account</h4>
+                    <p>Register as a patient in seconds. Your secure health profile is just a click away.</p>
+                </div>
+            </div>
+            <div class="col-md-4 animate-in fade-up" style="animation-delay: 0.2s;">
+                <div class="step-card">
+                    <div class="step-number">2</div>
+                    <h4>Find Your Doctor</h4>
+                    <p>Search our directory of specialists and find the right doctor for your needs.</p>
+                </div>
+            </div>
+            <div class="col-md-4 animate-in fade-up" style="animation-delay: 0.4s;">
+                <div class="step-card">
+                    <div class="step-number">3</div>
+                    <h4>Book &amp; Consult</h4>
+                    <p>Pick a time that works for you and get ready for your consultation.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="cta-section text-center">
+    <div class="container animate-in fade-in">
+        <h2 class="display-6">Ready to Take Control of Your Health?</h2>
+        <p class="lead">Join MediCare today and experience healthcare that revolves around you.</p>
+        <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-primary btn-lg mt-3">Register for Free</a>
+    </div>
+</section>

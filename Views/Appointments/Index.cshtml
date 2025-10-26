@@ -1,0 +1,356 @@
+﻿@model IEnumerable<HealthCare.Models.Appointment>
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<ApplicationUser> UserManager
+
+@{
+    ViewData["Title"] = "My Appointments";
+    var isDoctor = User.IsInRole("Doctor");
+    var isPatient = User.IsInRole("Patient");
+    var today = DateOnly.FromDateTime(DateTime.Now);
+}
+
+<h1>My Appointments</h1>
+
+@if (isDoctor)
+{
+    <ul class="nav nav-tabs mb-3" id="appointmentTabs" role="tablist">
+        @* Pending Tab Removed *@
+        @* <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="pending-tab" ...> ... </button>
+        </li> *@
+
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="confirmed-tab" data-bs-toggle="tab" data-bs-target="#confirmed" type="button" role="tab" aria-controls="confirmed" aria-selected="true">
+                Confirmed <span class="badge bg-success ms-1">@Model.Count(a => a.Status == AppointmentStatus.Confirmed)</span>
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="prescribe-tab" data-bs-toggle="tab" data-bs-target="#prescribe" type="button" role="tab" aria-controls="prescribe" aria-selected="false">
+                To Prescribe <span class="badge bg-primary ms-1">@Model.Count(a => a.Status == AppointmentStatus.Completed && a.Consultation == null)</span>
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="appointmentTabsContent">
+
+        @* <div class="tab-pane fade show active" id="pending" ...> ... </div> *@
+
+        <div class="tab-pane fade show active" id="confirmed" role="tabpanel" aria-labelledby="confirmed-tab">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Patient</th>
+                            <th>Clinic</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Reason</th>
+                            <th class="text-end" style="min-width: 250px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Where(a => a.Status == AppointmentStatus.Confirmed))
+                        {
+                            <tr>
+                                <td>
+                                    @item.Patient.FirstName @item.Patient.LastName
+                                    <a asp-controller="DoctorPatients" asp-action="PatientDetails" asp-route-id="@item.PatientID" class="btn btn-sm btn-outline-info ms-1" title="View Patient Details">
+                                        <i class="fas fa-address-card"></i>
+                                    </a>
+                                </td>
+                                <td>@item.Clinic.Name</td>
+                                <td>@item.AppointmentDate.ToString("yyyy-MM-dd")</td>
+                                <td>@item.StartTime.ToString(@"hh\:mm")</td>
+                                <td>@item.ReasonForVisit</td>
+                                <td class="text-end">
+                                    <form asp-action="MarkAsComplete" asp-route-id="@item.AppointmentID" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-primary me-1">Mark as Complete</button>
+                                    </form>
+                                    <a class="btn btn-sm btn-secondary disabled me-1" title="Mark as Complete to add notes">Add Notes</a>
+                                    <form asp-action="Cancel" asp-route-id="@item.AppointmentID" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-danger">Cancel</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                        @if (!Model.Any(a => a.Status == AppointmentStatus.Confirmed))
+                        {
+                            <tr><td colspan="6" class="text-center text-muted">No confirmed appointments.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="prescribe" role="tabpanel" aria-labelledby="prescribe-tab">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Patient</th>
+                            <th>Clinic</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Reason</th>
+                            <th class="text-end" style="min-width: 200px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Where(a => a.Status == AppointmentStatus.Completed && a.Consultation == null))
+                        {
+                            <tr>
+                                <td>
+                                    @item.Patient.FirstName @item.Patient.LastName
+                                    <a asp-controller="DoctorPatients" asp-action="PatientDetails" asp-route-id="@item.PatientID" class="btn btn-sm btn-outline-info ms-1" title="View Patient Details">
+                                        <i class="fas fa-address-card"></i>
+                                    </a>
+                                </td>
+                                <td>@item.Clinic.Name</td>
+                                <td>@item.AppointmentDate.ToString("yyyy-MM-dd")</td>
+                                <td>@item.StartTime.ToString(@"hh\:mm")</td>
+                                <td>@item.ReasonForVisit</td>
+                                <td class="text-end">
+                                    <a asp-controller="Consultations" asp-action="Create" asp-route-id="@item.AppointmentID" class="btn btn-sm btn-primary me-1">Add Notes</a>
+                                    <form asp-action="RevertToConfirmed" asp-route-id="@item.AppointmentID" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-warning text-dark">Undo Complete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                        @if (!Model.Any(a => a.Status == AppointmentStatus.Completed && a.Consultation == null))
+                        {
+                            <tr><td colspan="6" class="text-center text-muted">No completed appointments needing notes/prescription.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}
+@if (isPatient)
+{
+    <ul class="nav nav-tabs mb-3" id="appointmentTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="upcoming-tab" data-bs-toggle="tab" data-bs-target="#upcoming" type="button" role="tab" aria-controls="upcoming" aria-selected="true">
+                Upcoming
+                <span class="badge bg-primary ms-1">@Model.Count(a => a.Status == AppointmentStatus.Confirmed)</span> @* Removed Pending from count *@
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="past-tab" data-bs-toggle="tab" data-bs-target="#past" type="button" role="tab" aria-controls="past" aria-selected="false">
+                Past & Cancelled
+                <span class="badge bg-secondary ms-1">@Model.Count(a => a.Status == AppointmentStatus.Completed || a.Status == AppointmentStatus.Cancelled || a.Status == AppointmentStatus.Pending)</span> @* Added Pending to past *@
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="appointmentTabsContent">
+
+        <div class="tab-pane fade show active" id="upcoming" role="tabpanel" aria-labelledby="upcoming-tab">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Doctor</th>
+                            <th>Clinic</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Reason</th>
+                            <th>Status</th>
+                            <th>Payment</th>
+                            <th class="text-end" style="min-width: 100px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Where(a => a.Status == AppointmentStatus.Confirmed))
+                        {
+                            <tr>
+                                <td>@item.Doctor.FirstName @item.Doctor.LastName</td>
+                                <td>@item.Clinic.Name</td>
+                                <td>@item.AppointmentDate.ToString("yyyy-MM-dd")</td>
+                                <td>@item.StartTime.ToString(@"hh\:mm")</td>
+                                <td>@item.ReasonForVisit</td>
+                                <td>
+                                    <span class="badge bg-success">
+                                        @* Always Confirmed here *@
+                                        @item.Status
+                                    </span>
+                                </td>
+                                <td style="min-width: 180px;">
+                                    @if (item.Payment == null)
+                                    {
+                                        <a asp-controller="Payments" asp-action="Pay" asp-route-appointmentId="@item.AppointmentID" class="btn btn-sm btn-success">Pay Now</a>
+                                    }
+                                    else if (item.Payment.Status == PaymentStatus.Pending)
+                                    {
+                                        <span class="badge bg-warning text-dark me-1">Pending</span>
+                                        <a asp-controller="Payments" asp-action="Details" asp-route-id="@item.Payment.Id" class="btn btn-sm btn-secondary">Details</a>
+                                    }
+                                    else if (item.Payment.Status == PaymentStatus.Completed)
+                                    {
+                                        <span class="badge bg-success me-1">Paid</span>
+                                        <a asp-controller="Payments" asp-action="Details" asp-route-id="@item.Payment.Id" class="btn btn-sm btn-info">Invoice</a>
+                                    }
+                                    else // Failed
+                                    {
+                                        <span class="badge bg-danger me-1">Failed</span>
+                                        <a asp-controller="Payments" asp-action="Pay" asp-route-appointmentId="@item.AppointmentID" class="btn btn-sm btn-warning">Retry</a>
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    @if (item.Payment == null) // Can only cancel if unpaid
+                                    {
+                                        <form asp-action="Cancel" asp-route-id="@item.AppointmentID" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm btn-danger">Cancel</button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small">-</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                        @if (!Model.Any(a => a.Status == AppointmentStatus.Confirmed))
+                        {
+                            <tr><td colspan="8" class="text-center text-muted">No upcoming appointments.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="past" role="tabpanel" aria-labelledby="past-tab">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Doctor</th>
+                            <th>Clinic</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Where(a => a.Status == AppointmentStatus.Completed || a.Status == AppointmentStatus.Cancelled || a.Status == AppointmentStatus.Pending))
+                        {
+                            <tr>
+                                <td>@item.Doctor.FirstName @item.Doctor.LastName</td>
+                                <td>@item.Clinic.Name</td>
+                                <td>@item.AppointmentDate.ToString("yyyy-MM-dd")</td>
+                                <td>@item.StartTime.ToString(@"hh\:mm")</td>
+                                <td>
+                                    <span class="badge @(item.Status == AppointmentStatus.Completed ? "bg-primary" : (item.Status == AppointmentStatus.Cancelled ? "bg-danger" : "bg-warning text-dark"))">
+                                        @item.Status
+                                    </span>
+                                </td>
+                                <td class="text-end">
+                                    @if (item.Status == AppointmentStatus.Completed && item.Consultation != null)
+                                    {
+                                        <button type="button" class="btn btn-sm btn-info view-notes-btn"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#consultationModal"
+                                                data-id="@item.AppointmentID">
+                                            View Notes
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small">-</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                        @if (!Model.Any(a => a.Status == AppointmentStatus.Completed || a.Status == AppointmentStatus.Cancelled || a.Status == AppointmentStatus.Pending))
+                        {
+                            <tr><td colspan="6" class="text-center text-muted">No past or cancelled appointments.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}
+@if (isPatient)
+{
+    <div class="modal fade" id="consultationModal" tabindex="-1" aria-labelledby="consultationModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="consultationModalLabel">Consultation Notes</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p><strong>Doctor:</strong> <span id="modal-doctor">Loading...</span></p>
+                    <p><strong>Appointment Date:</strong> <span id="modal-date">Loading...</span></p>
+                    <hr />
+                    <h6>Doctor's Notes</h6>
+                    <pre id="modal-notes" style="white-space: pre-wrap;">Loading...</pre>
+                    <hr />
+                    <h6>Prescription</h6>
+                    <pre id="modal-prescription" style="white-space: pre-wrap;">Loading...</pre>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    @if (isPatient)
+    {
+        <script>
+            document.addEventListener("DOMContentLoaded", function() {
+                var consultationModal = document.getElementById('consultationModal');
+                if (consultationModal) {
+                     consultationModal.addEventListener('show.bs.modal', function (event) {
+                        var button = event.relatedTarget;
+                        var appointmentId = button.getAttribute('data-id');
+                        var modalDoctor = document.getElementById('modal-doctor');
+                        var modalDate = document.getElementById('modal-date');
+                        var modalNotes = document.getElementById('modal-notes');
+                        var modalPrescription = document.getElementById('modal-prescription');
+
+                        modalDoctor.textContent = 'Loading...';
+                        modalDate.textContent = 'Loading...';
+                        modalNotes.textContent = 'Loading...';
+                        modalPrescription.textContent = 'Loading...';
+
+                        fetch(`/Consultations/GetConsultationDetailsAsJson?id=${appointmentId}`)
+                            .then(response => {
+                                if (!response.ok) {
+                                     return response.json().then(err => { throw new Error(err.message || 'Network response was not ok'); });
+                                }
+                                return response.json();
+                            })
+                            .then(data => {
+                                modalDoctor.textContent = data.doctorName || 'N/A';
+                                modalDate.textContent = data.appointmentDate || 'N/A';
+                                modalNotes.textContent = data.notes || '(No notes provided)';
+                                modalPrescription.textContent = data.prescription || '(No prescription provided)';
+                            })
+                            .catch(error => {
+                                console.error('Error fetching consultation details:', error);
+                                modalDoctor.textContent = 'Error';
+                                modalDate.textContent = 'Error';
+                                modalNotes.textContent = `Could not load details: ${error.message}`;
+                                modalPrescription.textContent = '';
+                            });
+                    });
+                }
+            });
+        </script>
+    }
+}

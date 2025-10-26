@@ -1,0 +1,203 @@
+﻿@using Microsoft.AspNetCore.Identity
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+@inject HealthCare.Data.ApplicationDbContext _context
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - MediCare</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/sidebar.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/HealthCare.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css" />
+
+    @await RenderSectionAsync("Head", required: false)
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3 fixed-top navbar-fixed-top">
+            <div class="container-fluid">
+                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">MediCare</a>
+
+                @if (SignInManager.IsSignedIn(User))
+                {
+                    <button class="btn btn-outline-secondary d-lg-none ms-2" type="button" id="sidebarToggleMobile" aria-label="Toggle sidebar">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                    <button class="btn btn-outline-secondary d-none d-lg-block ms-2" type="button" id="sidebarToggleDesktop" aria-label="Toggle sidebar">
+                        ☰
+                    </button>
+                }
+
+                <div class="ms-auto">
+                    <partial name="_LoginPartial" />
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    @if (SignInManager.IsSignedIn(User))
+    {
+        <div class="sidebar" id="sidebarMenu">
+            <button type="button" class="btn-close d-lg-none" aria-label="Close" id="sidebarCloseMobile"></button>
+
+            <ul class="nav flex-column pt-3">
+                @if (User.IsInRole("Patient"))
+                {
+                    <li class="nav-item">
+                        <a class="nav-link" asp-area="" asp-controller="PatientProfiles" asp-action="MyProfile">My Profile</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-area="" asp-controller="MedicalHistories" asp-action="Index">My Medical Records</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-area="" asp-controller="Appointments" asp-action="Book">Book Appointment</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-area="" asp-controller="Appointments" asp-action="Index">My Appointments</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-area="" asp-controller="Consultations" asp-action="Index">Consultation Notes</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-area="" asp-controller="Payments" asp-action="Index">My Payments</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-area="" asp-controller="Waitlists" asp-action="Index">My Waitlist</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-area="" asp-controller="Feedbacks" asp-action="Create">Feedback</a>
+                    </li>
+                }
+
+                @if (User.IsInRole("Doctor"))
+                {
+                    <li class="nav-item">
+                        <a class="nav-link" asp-area="" asp-controller="DoctorProfiles" asp-action="MyProfile">My Profile</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-area="" asp-controller="DoctorPatients" asp-action="Index">My Patients</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-area="" asp-controller="Appointments" asp-action="Index">My Appointments</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-area="" asp-controller="Consultations" asp-action="Index">My Consultations</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-area="" asp-controller="Feedbacks" asp-action="MyFeedback">My Feedback</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-area="" asp-controller="Schedules" asp-action="Index">My Schedules</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-area="" asp-controller="Payments" asp-action="Manage">Manage Payments</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-area="" asp-controller="Waitlists" asp-action="Manage">Patient Waitlist</a>
+                    </li>
+                }
+
+                @if (User.IsInRole("Admin"))
+                {
+                    <li class="nav-item">
+                        <a class="nav-link" asp-area="" asp-controller="Admin" asp-action="Dashboard">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-area="" asp-controller="Specialties" asp-action="Index">Manage Specialties</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-area="" asp-controller="Admin" asp-action="DoctorsList">Manage Doctors</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-area="" asp-controller="Admin" asp-action="PatientsList">Manage Patients</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-area="" asp-controller="Admin" asp-action="CreateDoctor">Register New Doctor</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-area="" asp-controller="Payments" asp-action="Manage">Manage Payments</a>
+                    </li>
+                }
+            </ul>
+        </div>
+    }
+
+    <main role="main" class="pb-3 @(SignInManager.IsSignedIn(User) ? "" : "container")" style="padding-top: 70px;">
+        @RenderBody()
+    </main>
+
+    <footer class="border-top footer text-muted @(SignInManager.IsSignedIn(User) ? "" : "fixed-bottom")">
+        @* Optional: Fix footer if not logged in *@
+        <div class="container">
+            &copy; @DateTime.Now.Year - MediCare
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @if (SignInManager.IsSignedIn(User))
+    {
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                const sidebar = document.getElementById('sidebarMenu');
+                const sidebarToggleMobile = document.getElementById('sidebarToggleMobile');
+                const sidebarToggleDesktop = document.getElementById('sidebarToggleDesktop');
+                const sidebarCloseMobile = document.getElementById('sidebarCloseMobile');
+                const body = document.body;
+
+                function toggleSidebar() {
+                    sidebar.classList.toggle('show');
+                    if (window.innerWidth >= 992) {
+                        body.classList.toggle('sidebar-visible');
+                    } else {
+                        body.classList.remove('sidebar-visible');
+                    }
+                }
+
+                if (sidebarToggleMobile) {
+                    sidebarToggleMobile.addEventListener('click', toggleSidebar);
+                }
+                if (sidebarToggleDesktop) {
+                    sidebarToggleDesktop.addEventListener('click', toggleSidebar);
+                }
+                if (sidebarCloseMobile) {
+                    sidebarCloseMobile.addEventListener('click', function() {
+                        sidebar.classList.remove('show');
+                        body.classList.remove('sidebar-visible');
+                    });
+                }
+
+                document.addEventListener('click', function(event) {
+                    if (window.innerWidth < 992 && sidebar.classList.contains('show')) {
+                        const isClickInsideSidebar = sidebar.contains(event.target);
+                        const isClickOnToggler = sidebarToggleMobile && sidebarToggleMobile.contains(event.target);
+                        if (!isClickInsideSidebar && !isClickOnToggler) {
+                            sidebar.classList.remove('show');
+                            body.classList.remove('sidebar-visible');
+                        }
+                    }
+                });
+
+                if (window.innerWidth >= 992 && localStorage.getItem('sidebarOpen') === 'true') {
+                    sidebar.classList.add('show');
+                    body.classList.add('sidebar-visible');
+                }
+                if (sidebarToggleDesktop) {
+                    sidebarToggleDesktop.addEventListener('click', function() {
+                        localStorage.setItem('sidebarOpen', sidebar.classList.contains('show'));
+                    });
+                }
+            });
+        </script>
+    }
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

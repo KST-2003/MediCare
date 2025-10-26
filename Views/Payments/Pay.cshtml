@@ -1,0 +1,61 @@
+﻿@model HealthCare.Models.Payment
+
+@{
+    ViewData["Title"] = "Confirm Payment";
+}
+
+<h1>Confirm Your Payment</h1>
+<hr />
+
+<div class="row">
+    <div class="col-md-7">
+        <h3>Payment Receipt</h3>
+        <dl class="row">
+            <dt class="col-sm-4">Patient</dt>
+            <dd class="col-sm-8">@Model.Appointment.Patient.FirstName @Model.Appointment.Patient.LastName</dd>
+
+            <dt class="col-sm-4">Doctor</dt>
+            <dd class="col-sm-8">Dr. @Model.Appointment.Doctor.FirstName @Model.Appointment.Doctor.LastName</dd>
+
+            <dt class="col-sm-4">Appointment</dt>
+            <dd class="col-sm-8">@Model.Appointment.AppointmentDate.ToString("yyyy-MM-dd") at @Model.Appointment.StartTime.ToString(@"hh\:mm")</dd>
+
+            <dt class="col-sm-4">Reason</dt>
+            <dd class="col-sm-8">@Model.Appointment.ReasonForVisit</dd>
+
+            <dt class="col-sm-4">Amount</dt>
+            <dd class="col-sm-8"><strong>@Model.Amount.ToString("C")</strong></dd>
+        </dl>
+    </div>
+    <div class="col-md-5">
+        <h3>Submit Payment</h3>
+        <form asp-action="Pay" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <input type="hidden" asp-for="AppointmentID" />
+            <input type="hidden" asp-for="Amount" />
+
+            <div class="form-group mb-3">
+                <label asp-for="PaymentMethod" class="control-label">Select Payment Method</label>
+                <select asp-for="PaymentMethod" class="form-control">
+                    <option value="">-- Select --</option>
+                    <option value="Credit Card">Credit Card</option>
+                    <option value="Debit Card">Debit Card</option>
+                    <option value="PayPal">PayPal</option>
+                </select>
+                <span asp-validation-for="PaymentMethod" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <input type="submit" value="Pay Now (@Model.Amount.ToString("C"))" class="btn btn-success" />
+                <a asp-controller="Appointments" asp-action="Index" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

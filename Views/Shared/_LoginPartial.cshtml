@@ -1,0 +1,46 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using HealthCare.Models
+@using HealthCare.Data
+
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+@inject ApplicationDbContext _context
+
+<ul class="navbar-nav">
+    @if (SignInManager.IsSignedIn(User))
+    {
+        <li class="nav-item">
+            @{
+                var userId = UserManager.GetUserId(User);
+                string displayName = null;
+                var patientProfile = await _context.PatientProfiles.FindAsync(userId);
+                if (patientProfile != null) { displayName = patientProfile.FirstName; }
+                else
+                {
+                    var doctorProfile = await _context.DoctorProfiles.FindAsync(userId);
+                    if (doctorProfile != null) { displayName = doctorProfile.FirstName; }
+                }
+                if (displayName == null)
+                {
+                    var user = await UserManager.GetUserAsync(User);
+                    displayName = user?.UserName;
+                }
+            }
+            <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Manage/Index" title="Manage">Hello @displayName!</a>
+        </li>
+        <li class="nav-item">
+            <form class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Page("/Account/Login", new { area = "Identity" })">
+                <button type="submit" class="nav-link btn btn-link text-dark">Logout</button>
+            </form>
+        </li>
+    }
+    else
+    {
+        <li class="nav-item">
+            <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Register">Register</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Login">Login</a>
+        </li>
+    }
+</ul>

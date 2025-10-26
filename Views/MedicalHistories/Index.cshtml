@@ -1,0 +1,50 @@
+﻿@model IEnumerable<HealthCare.Models.MedicalHistory>
+
+@{
+    ViewData["Title"] = $"{ViewBag.PatientName} Medical Records";
+}
+
+<h1>@ViewData["Title"]</h1>
+<p>This is a summary of your medical history entered by your doctor.</p>
+<hr />
+
+@if (Model.Any())
+{
+    <div class="list-group">
+        @foreach (var item in Model)
+        {
+            <div class="list-group-item list-group-item-action flex-column align-items-start mb-2 shadow-sm border-start border-primary border-4">
+                @* Added styling *@
+                <div class="d-flex w-100 justify-content-between">
+                    <h5 class="mb-1">@Html.DisplayFor(modelItem => item.Condition)</h5>
+                    <small class="text-muted">Diagnosed: @item.DiagnosisDate.ToString("yyyy-MM-dd")</small>
+                </div>
+                @if (!string.IsNullOrWhiteSpace(item.Treatment))
+                {
+                    <p class="mb-1"><strong>Treatment:</strong> @Html.DisplayFor(modelItem => item.Treatment)</p>
+                }
+                @if (!string.IsNullOrWhiteSpace(item.KnownAllergies))
+                {
+                    <p class="mb-1"><small class="text-muted">Known Allergies: @Html.DisplayFor(modelItem => item.KnownAllergies)</small></p>
+                }
+                @if (!string.IsNullOrWhiteSpace(item.ChronicConditions))
+                {
+                    <p class="mb-1"><small class="text-muted">Chronic Conditions: @Html.DisplayFor(modelItem => item.ChronicConditions)</small></p>
+                }
+                @if (!string.IsNullOrWhiteSpace(item.PastSurgeries))
+                {
+                    <p class="mb-1"><small class="text-muted">Past Surgeries: @Html.DisplayFor(modelItem => item.PastSurgeries)</small></p>
+                }
+                @if (!string.IsNullOrWhiteSpace(item.BloodType))
+                {
+                    <p class="mb-0"><small class="text-muted">Blood Type: @Html.DisplayFor(modelItem => item.BloodType)</small></p> @* mb-0 for last item *@
+                }
+                <small class="text-muted">Last Updated: @item.UpdatedAt.ToString("g")</small>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="alert alert-info">No medical history records found. Your doctor will add records during your visits.</div>
+}

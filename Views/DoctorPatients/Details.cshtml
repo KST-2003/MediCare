@@ -1,0 +1,82 @@
+﻿@model HealthCare.Models.PatientProfile
+@{
+    ViewData["Title"] = "Patient Details";
+    var consultations = ViewBag.Consultations as List<HealthCare.Models.Consultation>;
+    var medicalHistories = ViewBag.MedicalHistories as List<HealthCare.Models.MedicalHistory>;
+}
+<h1>Patient Details</h1>
+<hr />
+<div class="card">
+    <div class="card-header">Patient Profile</div>
+    <div class="card-body">
+        <dl class="row">
+            <dt class="col-sm-4">Name</dt>
+            <dd class="col-sm-8">@(Model.FirstName + " " + Model.LastName)</dd>
+            <dt class="col-sm-4">Date of Birth</dt>
+            <dd class="col-sm-8">@Html.DisplayFor(model => model.DateOfBirth)</dd>
+            <dt class="col-sm-4">Gender</dt>
+            <dd class="col-sm-8">@Html.DisplayFor(model => model.Gender)</dd>
+            <dt class="col-sm-4">Address</dt>
+            <dd class="col-sm-8">@Html.DisplayFor(model => model.Address)</dd>
+            <dt class="col-sm-4">Phone Number</dt>
+            <dd class="col-sm-8">@Html.DisplayFor(model => model.PhoneNumber)</dd>
+        </dl>
+    </div>
+</div>
+<div class="card mt-3">
+    <div class="card-header">Consultations</div>
+    <div class="card-body">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Appointment Date</th>
+                    <th>Notes</th>
+                    <th>Prescription</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in consultations)
+                {
+                    <tr>
+                        <td>@item.Appointment?.AppointmentDate</td>
+                        <td>@Html.DisplayFor(modelItem => item.Notes)</td>
+                        <td>@Html.DisplayFor(modelItem => item.Prescription)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<div class="card mt-3">
+    <div class="card-header">Medical Histories</div>
+    <div class="card-body">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Condition</th>
+                    <th>Diagnosis Date</th>
+                    <th>Treatment</th>
+                    <th>Blood Type</th>
+                    <th>Chronic Conditions</th>
+                    <th>Known Allergies</th>
+                    <th>Past Surgeries</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in medicalHistories)
+                {
+                    <tr>
+                        <td>@Html.DisplayFor(modelItem => item.Condition)</td>
+                        <td>@Html.DisplayFor(modelItem => item.DiagnosisDate)</td>
+                        <td>@Html.DisplayFor(modelItem => item.Treatment)</td>
+                        <td>@Html.DisplayFor(modelItem => item.BloodType)</td>
+                        <td>@Html.DisplayFor(modelItem => item.ChronicConditions)</td>
+                        <td>@Html.DisplayFor(modelItem => item.KnownAllergies)</td>
+                        <td>@Html.DisplayFor(modelItem => item.PastSurgeries)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<a asp-action="Index" class="btn btn-secondary mt-3">Back to List</a>

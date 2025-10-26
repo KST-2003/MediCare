@@ -1,0 +1,83 @@
+﻿@model HealthCare.Models.Waitlist
+
+@{
+    ViewData["Title"] = "Join Waitlist";
+}
+
+<h1>Join Waitlist</h1>
+<h4>Request an appointment time.</h4>
+<hr />
+
+@if (ViewData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger">@ViewData["ErrorMessage"]</div>
+}
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Create">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="form-group mb-3">
+                <label asp-for="DoctorID" class="control-label">Doctor</label>
+                @if (Model.Doctor != null)
+                {
+                    <input type="text" readonly class="form-control-plaintext" value="Dr. @Model.Doctor.FirstName @Model.Doctor.LastName" />
+                    <input type="hidden" asp-for="DoctorID" />
+                }
+                else
+                {
+                    <select asp-for="DoctorID" class="form-control" asp-items="ViewBag.DoctorID">
+                        <option value="">-- Select Doctor --</option>
+                    </select>
+                }
+                <span asp-validation-for="DoctorID" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="ClinicID" class="control-label">Clinic</label>
+                @if (Model.Clinic != null)
+                {
+                    <input type="text" readonly class="form-control-plaintext" value="@Model.Clinic.Name" />
+                    <input type="hidden" asp-for="ClinicID" />
+                }
+                else
+                {
+                    <select asp-for="ClinicID" class="form-control" asp-items="ViewBag.ClinicID">
+                        <option value="">-- Select Clinic --</option>
+                    </select>
+                }
+                <span asp-validation-for="ClinicID" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="DesiredDate" class="control-label">Desired Date</label>
+                <input asp-for="DesiredDate" class="form-control" type="date" />
+                <span asp-validation-for="DesiredDate" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="PreferredStartTime" class="control-label">Preferred Start Time (Optional)</label>
+                <input asp-for="PreferredStartTime" class="form-control" type="time" />
+                <span asp-validation-for="PreferredStartTime" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="ReasonForVisit" class="control-label">Reason For Visit (Optional)</label>
+                <textarea asp-for="ReasonForVisit" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="ReasonForVisit" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <input type="submit" value="Add to Waitlist" class="btn btn-primary" />
+                <a asp-controller="Appointments" asp-action="Book" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

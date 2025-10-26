@@ -1,0 +1,73 @@
+﻿@inject HealthCare.Data.ApplicationDbContext _context
+@model HealthCare.Models.Appointment
+
+@{
+    ViewData["Title"] = "Assign Appointment from Waitlist";
+    var waitlistId = ViewBag.WaitlistID;
+    // We need to retrieve the original Waitlist entry to get the reason
+    var waitlistEntry = await _context.Waitlists.FindAsync(waitlistId);
+}
+
+<h1>Assign Appointment</h1>
+<h4>Confirm details for waitlisted patient.</h4>
+<hr />
+
+<div class="row">
+    <div class="col-md-8">
+        <h5>Patient Request</h5>
+        <dl class="row">
+            <dt class="col-sm-3">Patient</dt>
+            <dd class="col-sm-9">@Model.Patient.FirstName @Model.Patient.LastName</dd>
+            <dt class="col-sm-3">Clinic</dt>
+            <dd class="col-sm-9">@Model.Clinic.Name</dd>
+            <dt class="col-sm-3">Reason</dt>
+            <dd class="col-sm-9">@(waitlistEntry?.ReasonForVisit ?? "(Not specified)")</dd>
+        </dl>
+    </div>
+</div>
+<hr />
+
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Assign">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <input type="hidden" asp-for="PatientID" />
+            <input type="hidden" asp-for="DoctorID" />
+            <input type="hidden" asp-for="ClinicID" />
+            <input type="hidden" name="waitlistId" value="@waitlistId" />
+            <input type="hidden" asp-for="ReasonForVisit" value="@(waitlistEntry?.ReasonForVisit)" />
+
+
+            <div class="form-group mb-3">
+                <label asp-for="AppointmentDate" class="control-label">Appointment Date</label>
+                <input asp-for="AppointmentDate" class="form-control" type="date" />
+                <span asp-validation-for="AppointmentDate" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="StartTime" class="control-label">Start Time</label>
+                <input asp-for="StartTime" class="form-control" type="time" />
+                <span asp-validation-for="StartTime" class="text-danger"></span>
+            </div>
+
+            @* <div class="form-group mb-3">
+                <label asp-for="ReasonForVisit" class="control-label">Reason For Visit (Optional)</label>
+                <textarea asp-for="ReasonForVisit" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="ReasonForVisit" class="text-danger"></span>
+            </div> *@
+
+            <div class="form-group">
+                <input type="submit" value="Confirm and Assign Appointment" class="btn btn-primary" />
+                <a asp-action="Manage" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
